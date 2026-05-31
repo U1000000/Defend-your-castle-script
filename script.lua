@@ -7,11 +7,6 @@ local Functions = ReplicatedStorage:WaitForChild("Events"):WaitForChild("Functio
 
 local BuyPotionEvent = Functions:WaitForChild("BuyPotion")
 
-local TARGET_POTIONS = {
-    ["Damage Potion"] = true,
-    ["Coins Potion"] = true
-}
-
 local UpdateEnchantShopEvent = Remotes:WaitForChild("UpdateCurrentEnchantShop")
 local UpdateEnchantShopFunction = Functions:WaitForChild("UpdateCurrentEnchantShop")
 local BuyEnchantEvent = Functions:WaitForChild("BuyEnchant")
@@ -41,51 +36,15 @@ local function getSecondsUntilNextHour()
 end
 
 local function checkAndBuyPotions()
-    local playerGui = LocalPlayer:FindFirstChild("PlayerGui")
-    if not playerGui then return end
-
-    local framework = playerGui:FindFirstChild("Framework")
-    if not framework then return end
-
-    local frames = framework:FindFirstChild("Frames")
-    if not frames then return end
-
-    local potionsShop = frames:FindFirstChild("PotionsShop")
-    if not potionsShop then return end
-
-    local mainFrame = potionsShop:FindFirstChild("Frame")
-    if not mainFrame then return end
-
-    local content = mainFrame:FindFirstChild("Content")
-    if not content then return end
-
-    local slotsContainer = content:FindFirstChild("Frame")
-    if not slotsContainer then return end
-
     for slot = 1, 4 do
-        local slotFrame = slotsContainer:FindFirstChild(tostring(slot))
-        
-        if slotFrame then
-            local foundPotionName = nil
-
-            for targetName, _ in pairs(TARGET_POTIONS) do
-                if slotFrame:FindFirstChild(targetName, true) then
-                    foundPotionName = targetName
-                    break
-                end
+        task.spawn(function()
+            local success, result = pcall(function()
+                return BuyPotionEvent:InvokeServer(slot)
+            end)
+            if success then
+                print("[POTION] Satın alındı: Slot " .. slot)
             end
-
-            if foundPotionName then
-                task.spawn(function()
-                    local success, result = pcall(function()
-                        return BuyPotionEvent:InvokeServer(slot)
-                    end)
-                    if success then
-                        print("[POTION] Satın alındı: Slot " .. slot .. " - " .. foundPotionName)
-                    end
-                end)
-            end
-        end
+        end)
     end
 end
 
